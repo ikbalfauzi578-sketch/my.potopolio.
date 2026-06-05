@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Portfolio | Ikbal Fauzi - My SMK Journey</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght=300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --primary: #4a5568; 
+            --secondary: #c08457; 
+            --accent: #f0f4ef; 
+            --dark: #1a202c;
+            --bg-body: #f7fafc;
+            --white: #ffffff;
+            --text-main: #2d3748;
+            --text-sub: #4a5568;
+            --sidebar-width: 280px;
+        }
+
+        * { 
+            box-sizing: border-box; 
+            font-family: 'Poppins', sans-serif; 
+        }
+
+        body {
+            margin: 0;
+            display: flex;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* Navigasi Samping (Sidebar) */
+        nav {
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--dark);
+            color: white;
+            position: fixed;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .profile-side {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .avatar-container {
+            position: relative;
+            width: 95px;
+            height: 95px;
+            margin: 0 auto 15px;
+        }
+
+        .avatar-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 24px;
+            border: 3px solid var(--secondary);
+            box-shadow: 0 10px 25px rgba(192, 132, 87, 0.4);
+            transition: transform 0.3s ease;
+        }
+
+        .avatar-placeholder {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--secondary);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.8rem;
+            color: white;
+            box-shadow: 0 10px 25px rgba(192, 132, 87, 0.4);
+            transition: transform 0.3s ease;
+        }
+
+        .avatar-container:hover .avatar-img,
+        .avatar-container:hover .avatar-placeholder {
+            transform: rotate(-5deg) scale(1.05);
+        }
+
+        .profile-side h2 { 
+            font-size: 1.2rem; 
+            color: white; 
+            margin: 0; 
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .profile-side p { 
+            font-size: 0.75rem; 
+            opacity: 0.6; 
+            margin: 5px 0 0; 
+            font-weight: 300;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-links { 
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex-grow: 1; 
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            padding: 14px 18px;
+            background: transparent;
+            border: none;
+            color: #cbd5e0;
+            text-align: left;
+            cursor: pointer;
+            border-radius: 14px;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .nav-item i { width: 18px; height: 18px; }
+
+        .nav-item:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateX(8px);
+        }
+
+        .nav-item.active {
+            background: var(--secondary);
+            color: white;
+            box-shadow: 0 6px 20px rgba(192, 132, 87, 0.4);
+        }
+
+        /* Area Konten Utama */
+        main {
+            margin-left: var(--sidebar-width);
+            width: calc(100% - var(--sidebar-width));
+            padding: 60px 40px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .page {
+            display: none;
+            width: 100%;
+            max-width: 950px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .page.active { 
+            display: block; 
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Gaya Kartu Modern */
+        .card {
+            background: var(--white);
+            padding: 60px;
+            border-radius: 40px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.03), 0 1px 4px rgba(0,0,0,0.04);
+            line-height: 1.8;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 8px; height: 100%;
+            background: var(--secondary);
+        }
+
+        /* Profile Hero Layout */
+        .profile-hero {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+            margin-bottom: 35px;
+        }
+
+        .profile-hero-text {
+            flex: 1;
+        }
+
+        .profile-hero-image-wrapper {
+            flex-shrink: 0;
+            width: 180px;
+            height: 180px;
+            border-radius: 30px;
+            overflow: hidden;
+            border: 6px solid #f8fafc;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+            background: var(--accent);
+            transition: transform 0.3s ease;
+        }
+
+        .profile-hero-image-wrapper:hover {
+            transform: scale(1.03) rotate(2deg);
+        }
+
+        .profile-hero-image-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        h1 { 
+            color: var(--dark); 
+            font-size: 2.8rem; 
+            margin-top: 0; 
+            margin-bottom: 15px; 
+            font-weight: 800;
+            letter-spacing: -1.5px;
+            line-height: 1.2;
+        }
+
+        .subtitle { 
+            display: inline-block;
+            color: var(--secondary); 
+            margin-bottom: 15px; 
+            font-weight: 700; 
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 2.5px;
+            background: rgba(192, 132, 87, 0.12);
+            padding: 6px 16px;
+            border-radius: 10px;
+        }
+        
+        .card p { 
+            font-size: 1.15rem; 
+            color: var(--text-sub); 
+            margin-bottom: 25px;
+            text-align: justify;
+        }
+
+        .card strong {
+            color: var(--dark);
+        }
+
+        /* Refleksi & Quote */
+        .reflection {
+            background: #fffcf4; 
+            border-radius: 24px;
+            padding: 35px;
+            margin-top: 45px;
+            border: 1px solid rgba(192, 132, 87, 0.15);
+            position: relative;
+            width: 100%;
+        }
+
+        .reflection-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--secondary);
+            font-weight: 800;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 15px;
+        }
+
+        .reflection-content {
+            font-style: italic;
+            color: var(--dark);
+            font-size: 1.1rem;
+            line-height: 1.7;
+        }
+
+        /* Tech Stack & Grid Umum */
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+            width: 100%;
+        }
+
+        .tech-card {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid #edf2f7;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: 0.3s;
+        }
+
+        .tech-card:hover {
+            border-color: var(--secondary);
+            transform: translateY(-5px);
+            background: white;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+
+        .tech-card i {
+            color: var(--secondary);
+        }
+
+        /* COMIC HUB DESIGN */
+        .comic-hub {
+            margin-top: 40px;
+            background: #0f172a;
+            border-radius: 32px;
+            padding: 40px;
+            color: #f8fafc;
+            box-shadow: 0 20px 40px rgba(15, 23, 42, 0.5);
+            border: 2px solid #334155;
+        }
+
+        .comic-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px dashed rgba(255, 255, 255, 0.1);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .comic-title-badge {
+            background: #e11d48;
+            color: white;
+            padding: 6px 14px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 0 15px rgba(225, 29, 72, 0.4);
+        }
+
+        .comic-viewer {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
+        }
+
+        /* Panel Komik */
+        .comic-panel {
+            width: 100%;
+            max-width: 600px;
+            background: #1e293b;
+            border: 4px solid #334155;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            display: none;
+        }
+
+        .comic-panel.active {
+            display: block;
+            animation: panelFadeIn 0.5s ease-in-out forwards;
+            border-color: #fbbf24;
+        }
+
+        @keyframes panelFadeIn {
+            from { opacity: 0; transform: scale(0.95) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .comic-art {
+            width: 100%;
+            height: 350px;
+            background: linear-gradient(to bottom, #1e293b, #0f172a);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* Narasi & Balon Dialog */
+        .comic-caption {
+            background: #0f172a;
+            color: #f1f5f9;
+            padding: 15px 25px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            border-bottom: 3px solid #fbbf24;
+            text-align: center;
+            letter-spacing: 0.2px;
+            line-height: 1.6;
+        }
+
+        .comic-dialogue {
+            background: #ffffff;
+            color: #0f172a;
+            padding: 12px 18px;
+            border-radius: 20px;
+            border: 2px solid #fbbf24;
+            position: absolute;
+            max-width: 250px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            line-height: 1.4;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .dialogue-left {
+            top: 25px;
+            left: 25px;
+        }
+
+        .dialogue-right {
+            bottom: 35px;
+            right: 25px;
+        }
+
+        /* Kontrol Navigasi Komik */
+        .comic-controls {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .comic-btn {
+            background: #1e293b;
+            color: white;
+            border: 1px solid #475569;
+            padding: 12px 24px;
+            border-radius: 16px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .comic-btn:hover:not(:disabled) {
+            background: #fbbf24;
+            color: #0f172a;
+            border-color: #f59e0b;
+            transform: translateY(-2px);
+            box-shadow: 0 0 15px rgba(251, 191, 36, 0.4);
+        }
+
+        .comic-btn:disabled {
+            opacity: 0.2;
+            cursor: not-allowed;
+        }
+
+        .panel-counter {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #64748b;
+        }
+
+        /* Pesan Moral Styling */
+        .moral-box {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 24px;
+            padding: 35px;
+            margin-top: 40px;
+        }
+
+        .moral-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #16a34a;
+            font-weight: 800;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 20px;
+        }
+
+        .moral-item {
+            margin-bottom: 15px;
+        }
+
+        .moral-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .moral-item strong {
+            color: #15803d;
+            font-size: 1.1rem;
+        }
+
+        .moral-item p {
+            margin: 5px 0 0 0;
+            font-size: 1rem;
+            color: #1e293b;
+            line-height: 1.6;
+            text-align: left;
+        }
+
+        /* Daftar List */
+        ul { padding: 0; margin-top: 30px; list-style: none; }
+        li { 
+            margin-bottom: 25px; 
+            color: var(--text-sub); 
+            display: flex;
+            align-items: flex-start;
+            gap: 18px;
+            padding: 25px;
+            background: #f8fafc;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+        li:hover {
+            background: #f1f5f9;
+            transform: scale(1.01) translateX(5px);
+        }
+        .li-icon {
+            color: var(--secondary);
+            flex-shrink: 0;
+            background: rgba(192, 132, 87, 0.1);
+            padding: 8px;
+            border-radius: 10px;
+        }
+        li h4 {
+            margin: 0 0 8px 0;
+            color: var(--dark);
+            font-size: 1.2rem;
+        }
+        li p {
+            margin: 0;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* Video Section styling */
+        .profile-video-section {
+            margin-top: 45px;
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        .video-wrapper {
+            position: relative;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+            border: 6px solid var(--white);
+            background: #000000;
+            width: 100%;
+            max-width: 380px; /* Cocok untuk video portrait */
+            transition: transform 0.3s ease;
+        }
+
+        .video-wrapper:hover {
+            transform: scale(1.02);
+        }
+
+        .video-wrapper video {
+            display: block;
+            width: 100%;
+            height: auto;
+            max-height: 580px;
+        }
+
+        /* Footer */
+        .footer-note {
+            margin-top: auto;
+            padding-top: 20px;
+            font-size: 0.8rem;
+            text-align: center;
+            opacity: 0.8;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .footer-note a {
+            color: #cbd5e0;
+            text-decoration: none;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .footer-note a:hover {
+            color: var(--secondary);
+            transform: scale(1.05);
+        }
+
+        /* Responsif */
+        @media (max-width: 992px) {
+            body { flex-direction: column; }
+            nav { width: 100%; height: auto; position: relative; padding: 25px; }
+            main { margin-left: 0; width: 100%; padding: 40px 20px; }
+            .nav-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+            .profile-side { display: flex; align-items: center; gap: 20px; text-align: left; margin-bottom: 25px; padding-bottom: 20px; }
+            .avatar-container { margin: 0; width: 65px; height: 65px; }
+            .card { padding: 40px 30px; }
+            h1 { font-size: 2.2rem; }
+            .profile-hero { flex-direction: column-reverse; text-align: center; gap: 20px; }
+            .profile-hero-image-wrapper { width: 150px; height: 150px; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="profile-side">
+            <div class="avatar-container">
+                <img class="avatar-img" src="cf792ce9-0775-450d-b05a-8487915ea458.png" alt="Ikbal Fauzi" onerror="this.style.display='none'; document.getElementById('sidebar-fallback').style.display='flex';">
+                <div id="sidebar-fallback" class="avatar-placeholder" style="display:none;">IF</div>
+            </div>
+            <div>
+                <h2>IKBAL FAUZI</h2>
+                <p>SMK Matsaratul Huda</p>
+            </div>
+        </div>
+        <div class="nav-links">
+            <button class="nav-item active" onclick="showPage('home', this)">
+                <i data-lucide="user"></i> Profil Diri
+            </button>
+            <button class="nav-item" onclick="showPage('beginning', this)">
+                <i data-lucide="sprout"></i> The Beginning
+            </button>
+            <button class="nav-item" onclick="showPage('golden', this)">
+                <i data-lucide="award"></i> Golden Moments
+            </button>
+            <button class="nav-item" onclick="showPage('hurdles', this)">
+                <i data-lucide="mountain"></i> The Hurdles
+            </button>
+            <button class="nav-item" onclick="showPage('harvest', this)">
+                <i data-lucide="apple"></i> The Harvest
+            </button>
+            <button class="nav-item" onclick="showPage('vision', this)">
+                <i data-lucide="rocket"></i> The Vision
+            </button>
+            <button class="nav-item" onclick="showPage('komik', this)">
+                <i data-lucide="book-open"></i> KOMIK
+            </button>
+        </div>
+        <div class="footer-note">
+            <a href="https://www.tiktok.com/@Lora_.barbar" target="_blank">
+                <i data-lucide="music-2"></i> TikTok: Lora_.barbar
+            </a>
+            <a href="https://www.Fzynsaa.com" target="_blank">
+                <i data-lucide="globe"></i> www.Fzynsaa.com
+            </a>
+        </div>
+    </nav>
+    <main>
+        <!-- Halaman Profil Diri -->
+        <div id="home" class="page active">
+            <div class="card">
+                <!-- HERO SECTION DENGAN FOTO BARU -->
+                <div class="profile-hero">
+                    <div class="profile-hero-text">
+                        <h1>Halo, Saya IKBAL FAUZI 🗺💻</h1>
+                        <span class="subtitle">Membangun Koneksi, Mengamankan Masa Depan</span>
+                    </div>
+                    <div class="profile-hero-image-wrapper">
+                        <!-- Memperbarui foto profil utama menggunakan gambar yang Anda unggah -->
+                        <img src="IKBAL FAUZI.jpg" alt="Ikbal Fauzi">
+                    </div>
+                </div>
+
+                <p>Selamat datang di ruang digital saya. Saya adalah seorang siswa di <strong>SMK Matsaratul Huda</strong> yang memiliki spesialisasi di bidang Teknik Jaringan. Bagi saya, jaringan komputer bukan hanya tentang kabel dan router, melainkan tentang bagaimana kita membangun jembatan komunikasi global yang aman dan efisien.</p>
+                <p>Sepanjang perjalanan saya, saya telah mendalami berbagai aspek teknologi informasi, mulai dari infrastruktur jaringan fisik hingga konfigurasi sistem keamanan digital. Portofolio ini adalah catatan perjalanan transformatif saya dari seorang pemula hingga menjadi individu yang siap berkontribusi secara profesional di industri teknologi.</p>
+                
+                <!-- SECTION VIDEO PROFIL DIRI -->
+                <div class="profile-video-section">
+                    <h3 style="color: var(--dark); font-size: 1.3rem; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; width: 100%; font-weight: 700;">
+                        <i data-lucide="play-circle" style="color: var(--secondary); width: 24px; height: 24px;"></i> Momen Terbaik Saya (Golden Moments)
+                    </h3>
+                    <div class="video-wrapper">
+                        <!-- Menambahkan poster menggunakan gambar IKBAL FAUZI.jpg yang Anda unggah -->
+                        <video controls poster="IKBAL FAUZI.jpg">
+                            <source src="Golden Moments.mp4" type="video/mp4">
+                            Browser Anda tidak mendukung pemutaran video ini.
+                        </video>
+                    </div>
+                </div>
+
+                <div class="tech-grid">
+                    <div class="tech-card">
+                        <i data-lucide="server"></i>
+                        <div><strong>Networking</strong><br><small>MikroTik, OSPF, VLAN</small></div>
+                    </div>
+                    <div class="tech-card">
+                        <i data-lucide="lock"></i>
+                        <div><strong>Cyber Security</strong><br><small>Firewall, IDS/IPS</small></div>
+                    </div>
+                    <div class="tech-card">
+                        <i data-lucide="terminal"></i>
+                        <div><strong>Systems</strong><br><small>Linux Admin, WinServer</small></div>
+                    </div>
+                </div>
+                <div class="reflection">
+                    <div class="reflection-header">
+                        <i data-lucide="quote"></i> Filosofi Belajar
+                    </div>
+                    <div class="reflection-content">
+                        "Teknologi akan terus berkembang, namun keinginan untuk belajar harus tetap abadi. Saya percaya bahwa keahlian teknis tanpa integritas hanyalah alat tanpa tujuan. Saya berusaha menggabungkan keduanya."
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Halaman The Beginning -->
+        <div id="beginning" class="page">
+            <div class="card">
+                <h1>🛫 The Beginning: Langkah Pertama</h1>
+                <span class="subtitle">Sebuah Rasa Ingin Tahu yang Menjadi Passion</span>
+                <p>Perjalanan saya bermula dari sebuah pertanyaan sederhana: <em>"Bagaimana bisa sebuah pesan dari ponsel saya sampai ke belahan dunia lain dalam sekejap?"</em> Pertanyaan ini yang membawa langkah kaki saya mantap melangkah memasuki dunia Teknik Komputer dan Jaringan (TKJ) di SMK.</p>
+                <p>Saat pertama kali memasuki laboratorium komputer, segalanya terasa asing sekaligus menarik. Kabel-kabel warna-warni, bunyi dengungan kipas server, hingga layar hitam terminal linux yang misterius. Rasa ingin tahu itulah bahan bakar utama yang membuat saya tidak pernah bosan belajar.</p>
+            </div>
+        </div>
+
+        <!-- Halaman Golden Moments -->
+        <div id="golden" class="page">
+            <div class="card">
+                <h1>🏆 Golden Moments: Titik Balik Terbaik</h1>
+                <span class="subtitle">Ketika Usaha Bertemu dengan Kesempatan</span>
+                <p>Setiap perjuangan pasti memiliki puncaknya. Bagi saya, momen terbaik adalah saat saya berhasil menyelesaikan proyek konfigurasi infrastruktur jaringan berskala menengah secara mandiri. Momen ketika seluruh komputer dalam gedung terhubung dengan konfigurasi routing dinamis yang saya buat, memancarkan rasa kepuasan luar biasa yang sulit dilukiskan.</p>
+                <p>Bukan sekadar pencapaian akademis, melainkan tentang rasa percaya diri baru yang tumbuh dalam diri saya—bahwa saya mampu memecahkan masalah nyata dan membuat perubahan nyata lewat ilmu yang telah saya pelajari.</p>
+            </div>
+        </div>
+
+        <!-- Halaman The Hurdles -->
+        <div id="hurdles" class="page">
+            <div class="card">
+                <h1>⛰ The Hurdles: Menghadapi Tantangan</h1>
+                <span class="subtitle">Jatuh Bangun di Tengah Aliran Paket Data</span>
+                <p>Tentu tidak semua jalan terasa mulus. Dunia jaringan penuh dengan teka-teki rumit. Mulai dari masalah *looping* jaringan yang membuat satu sekolah kehilangan akses internet, konfigurasi *firewall* yang salah kunci, hingga sistem operasi yang mendadak *crash* beberapa jam sebelum tenggat waktu tugas dikumpulkan.</p>
+                <p>Namun dari kegagalan-kegagalan itulah saya belajar tentang ketenangan, ketelitian, dan metode penyelesaian masalah yang sistematis (*troubleshooting*).</p>
+            </div>
+        </div>
+
+        <!-- Halaman The Harvest -->
+        <div id="harvest" class="page">
+            <div class="card">
+                <h1>🍎 The Harvest: Memanen Hasil Belajar</h1>
+                <span class="subtitle">Buah Manis dari Ketekunan Tanpa Batas</span>
+                <p>Kini, hasil dari proses tersebut mulai menampakkan wujudnya. Saya tidak lagi sekadar menjadi pemakai teknologi, melainkan orang yang merancang dan menjaganya tetap berjalan lancar. Portofolio, pemahaman mendalam, serta sertifikasi teknis awal adalah buah berharga yang siap saya bawa melangkah ke gerbang dunia industri profesional yang sesungguhnya.</p>
+            </div>
+        </div>
+
+        <!-- Halaman The Vision -->
+        <div id="vision" class="page">
+            <div class="card">
+                <h1>🚀 The Vision: Menatap Masa Depan</h1>
+                <span class="subtitle">Langkah Selanjutnya Menuju Impian Besar</span>
+                <p>Masa depan adalah milik mereka yang mempersiapkan diri hari ini. Rencana saya berikutnya adalah untuk terus meningkatkan keahlian spesialis jaringan, mengambil sertifikasi profesional tingkat global (seperti CCNA atau MTCNA), serta merambah ke integrasi teknologi *Cloud Computing*.</p>
+                <p>Saya siap untuk terus berkarya, belajar tanpa henti, dan ikut serta merajut konektivitas dunia digital masa depan yang lebih aman, kuat, dan tepercaya.</p>
+            </div>
+        </div>
+
+        <!-- Halaman Komik -->
+        <div id="komik" class="page">
+            <div class="card">
+                <h1>🎨 Comic Hub: Kisah Inspirasi</h1>
+                <span class="subtitle">Petualangan Belajar dalam Bentuk Visual</span>
+                
+                <div class="comic-hub">
+                    <div class="comic-header">
+                        <span class="comic-title-badge">Kisah Anak TKJ</span>
+                        <div id="panel-number" class="panel-counter">Panel 1 dari 4</div>
+                    </div>
+
+                    <div class="comic-viewer">
+                        <!-- Panel 1 -->
+                        <div id="panel-1" class="comic-panel active">
+                            <div class="comic-art">
+                                <div style="color: #64748b; font-size: 3rem;"><i data-lucide="monitor" style="width: 80px; height: 80px; color: #fbbf24;"></i></div>
+                                <div class="comic-dialogue dialogue-left">"Wah, kabelnya kok banyak banget ya? Bingung mulai dari mana..."</div>
+                            </div>
+                            <div class="comic-caption">
+                                <strong>Panel 1:</strong> Awal mula memasuki lab komputer yang penuh dengan misteri kabel LAN yang berantakan.
+                            </div>
+                        </div>
+
+                        <!-- Panel 2 -->
+                        <div id="panel-2" class="comic-panel">
+                            <div class="comic-art">
+                                <div style="color: #64748b; font-size: 3rem;"><i data-lucide="activity" style="width: 80px; height: 80px; color: #f43f5e;"></i></div>
+                                <div class="comic-dialogue dialogue-right">"Aha! Ternyata tinggal disesuaikan dengan standar crimping straight!"</div>
+                            </div>
+                            <div class="comic-caption">
+                                <strong>Panel 2:</strong> Belajar teori dasar pengabelan dengan tekun dibimbing oleh guru kejuruan.
+                            </div>
+                        </div>
+
+                        <!-- Panel 3 -->
+                        <div id="panel-3" class="comic-panel">
+                            <div class="comic-art">
+                                <div style="color: #64748b; font-size: 3rem;"><i data-lucide="check-circle" style="width: 80px; height: 80px; color: #10b981;"></i></div>
+                                <div class="comic-dialogue dialogue-left">"Ping Berhasil! Koneksi internet lancar jaya!"</div>
+                            </div>
+                            <div class="comic-caption">
+                                <strong>Panel 3:</strong> Momen magis saat pengujian koneksi berhasil dan lampu indikator menyala hijau terang.
+                            </div>
+                        </div>
+
+                        <!-- Panel 4 -->
+                        <div id="panel-4" class="comic-panel">
+                            <div class="comic-art">
+                                <div style="color: #64748b; font-size: 3rem;"><i data-lucide="graduation-cap" style="width: 80px; height: 80px; color: #3b82f6;"></i></div>
+                                <div class="comic-dialogue dialogue-right">"Dari tidak tahu, kini menjadi bekal berharga untuk masa depan!"</div>
+                            </div>
+                            <div class="comic-caption">
+                                <strong>Panel 4:</strong> Rasa percaya diri yang tinggi siap menghadapi ujian sertifikasi dunia kerja.
+                            </div>
+                        </div>
+
+                        <!-- Navigasi Komik -->
+                        <div class="comic-controls">
+                            <button id="prev-panel-btn" class="comic-btn" onclick="changePanel(-1)" disabled>
+                                <i data-lucide="arrow-left"></i> Sebelumnya
+                            </button>
+                            <button id="next-panel-btn" class="comic-btn" onclick="changePanel(1)">
+                                Selanjutnya <i data-lucide="arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="moral-box">
+                    <div class="moral-header">
+                        <i data-lucide="lightbulb"></i> Pesan Moral & Inspirasi
+                    </div>
+                    <div class="moral-item">
+                        <strong>Kunci Sukses TKJ:</strong>
+                        <p>Setiap kegagalan ping (*Request Timed Out*) bukanlah akhir dari segalanya, melainkan petunjuk arah baru untuk melakukan analisa troubleshoot dengan kepala dingin.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Inisialisasi ikon Lucide
+        lucide.createIcons();
+
+        // LOGIKA PERPINDAHAN HALAMAN (NAVIGASI)
+        function showPage(pageId, btnElement) {
+            // Nonaktifkan semua link di navigasi
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Aktifkan link yang sedang diklik
+            if (btnElement) {
+                btnElement.classList.add('active');
+            }
+
+            // Sembunyikan semua halaman
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+                page.style.display = 'none';
+            });
+
+            // Tampilkan halaman target dengan animasi transisi yang halus
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) {
+                targetPage.style.display = 'block';
+                targetPage.style.opacity = '0';
+                targetPage.style.transform = 'translateY(30px)';
+                
+                // Force reflow
+                void targetPage.offsetWidth;
+                
+                targetPage.classList.add('active');
+                targetPage.style.opacity = '1';
+                targetPage.style.transform = 'translateY(0)';
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // LOGIKA PEMBACA KOMIK INTERAKTIF
+        let currentPanel = 1;
+        const totalPanels = 4;
+
+        function changePanel(direction) {
+            // Hapus panel aktif saat ini
+            document.getElementById(`panel-${currentPanel}`).classList.remove('active');
+            
+            // Perbarui nomor panel
+            currentPanel += direction;
+            if (currentPanel < 1) currentPanel = 1;
+            if (currentPanel > totalPanels) currentPanel = totalPanels;
+            
+            // Aktifkan panel baru
+            document.getElementById(`panel-${currentPanel}`).classList.add('active');
+            
+            // Perbarui UI Kontrol
+            document.getElementById('panel-number').innerText = `Panel ${currentPanel} dari ${totalPanels}`;
+            document.getElementById('prev-panel-btn').disabled = (currentPanel === 1);
+            document.getElementById('next-panel-btn').disabled = (currentPanel === totalPanels);
+        }
+    </script>
+</body>
+</html>
